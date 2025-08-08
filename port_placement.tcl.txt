@@ -1,0 +1,48 @@
+# PORT_PLACEMENT
+# HOW many ports ??
+help *ports*
+
+get_ports  ;# collection of all the ports
+sizeof_collection [get_ports] ;# 237 
+
+# output ports
+all_outputs
+sizeof_collection [all_outputs] ;# 142
+
+# input ports 
+
+all_inputs ;# combination of input and clocks ports
+
+# clock ports
+get_ports *clk*
+
+# input ports
+remove_from_collection [all_inputs] [get_ports *clk*]
+
+
+
+# PORT_PLACEMENT
+# layers are choosen in which side placeing ports
+# odd number metal_layers used in horizontal side
+# Even number metal_layers used in vertical side
+
+# INPUT_PORTS
+# create placement_blockage
+set a [get_attribute [get_selection] bbox]
+create_pin_guide -boundary $a -layer M5 -pin_spacing 1 [remove_from_collection [all_inputs] [get_ports *clk*]]
+place_pins -ports [remove_from_collection [all_inputs] [get_ports *clk*]]
+
+# OUTPUT_PORTS
+# create placement_blockage
+set a [get_attribute [get_selection] bbox]
+create_pin_guide -boundary $a -layer M5 -pin_spacing 1 [all_outputs]
+place_pins -ports [remove_from_collection [all_inputs] [get_ports *clk*]]
+
+# CLOCK_PORTS
+# create placement_blockage
+set a [get_attribute [get_selection] bbox]
+create_pin_guide -boundary $a -layer M5 -pin_spacing 1 [get_ports *clk*]
+place_pins -ports [get_ports *clk*]
+
+# sanity checks after pin placement
+check_pin_placement -wire_track true
